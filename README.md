@@ -39,78 +39,48 @@ ai-docs/
 
 ## Quick start
 
-1. **Copy the template.** Copy the contents of `template-claude-harness/`
-   into your new project's root.
-
-2. **Initialise git.** The workflow is branch-based — `/dev` aborts outside a
-   git repo.
+1. **Clone the repo.**
 
    ```bash
-   git init
-   git add -A && git commit -m "chore: bootstrap claude harness"
+   git clone <repo-url> my-project && cd my-project
    ```
 
-3. **Write the PRD.** Edit `ai-docs/PRD.md` and replace **every**
-   `{{placeholder}}`. `/create-tasks` refuses to run while any placeholder
-   remains — that is the gate that says "the PRD is still a draft".
+2. **Curate the skills & MCP servers.** Decide what your project actually
+   needs: **delete** the `.claude/skills/` folders you won't use, **add** any
+   Skills your stack requires, and register your MCP servers in `.mcp.json`.
+   Then ask Claude to refresh the tools catalog — *"Update `ai-docs/tools.yaml`
+   to match the skills in `.claude/skills/` and the MCP servers in
+   `.mcp.json`."* That catalog is the single source of truth `task-sequencer`
+   reads when picking a tool for each task.
 
-4. **Curate the skills & tools catalog.** This is the first decision to
-   make: which Skills and MCP servers your project actually needs. The
-   harness ships with a set of bundled Skills in `.claude/skills/` (Convex,
-   Clerk, Stripe, Cloudflare, Hono, Astro, Resend, shadcn, …) carried over
-   from the source project.
+3. **Write the PRD.** Use the template in `ai-docs/PRD.md` as the structure
+   and fill in **every** `{{placeholder}}` — `/create-tasks` refuses to run
+   while any placeholder remains.
 
-   - **Delete** the `.claude/skills/` folders you won't use, and **add** any
-     Skills your stack requires. Register any MCP servers you need in
-     `.mcp.json`.
-   - Then ask Claude to **refresh `ai-docs/tools.yaml`** so it catalogs
-     every Skill and MCP server currently installed — e.g. *"Update
-     `ai-docs/tools.yaml` to match the skills in `.claude/skills/` and the
-     MCP servers in `.mcp.json`."*
+4. **Drop the PRD in.** Replace the contents of `ai-docs/PRD.md` with your
+   finished PRD.
 
-   `ai-docs/tools.yaml` is the single source of truth that `task-sequencer`
-   reads when preparing each task — it can only select a tool the catalog
-   knows about, so keeping it in sync with what's actually installed is what
-   lets the harness pick the right tool for the job.
-
-5. **Configure the harness for your stack** (one-time — see
-   [Make it yours](#make-it-yours) below). At minimum, fill the
-   "Project-specific notes" in `CLAUDE.md` and the `## Project configuration`
-   block in `.claude/agents/quality-checklist-verifier.md`.
-
-6. **(Optional) Create the design system.** Run `/design create` to generate
-   `DESIGN.md` at the repo root. If you skip this, the design audit only
-   warns — it never blocks.
-
-7. **Generate the task list.**
+5. **Run the workflow.**
 
    ```
-   /create-tasks
+   /create-tasks   # PRD → ai-docs/todos/task-master.md
+   /dev            # implement the next pending task
    ```
 
-   This reads the PRD, inspects the codebase, and writes
-   `ai-docs/todos/task-master.md` — sequential tasks with explicit
-   dependencies.
-
-8. **Commit before implementing.** `/dev` requires a clean working tree.
-   `task-master.md` counts as a task file, so commit it (and your PRD edits)
-   first:
-
-   ```bash
-   git add -A && git commit -m "chore: generate task list"
-   ```
-
-9. **Implement tasks.**
+   Then keep running `/dev`:
 
    ```
-   /dev            # next pending task
-   /dev --task 5   # a specific task
+   /dev --task 5                 # a specific task
    /dev "fix the login button"   # an off-roadmap ad-hoc task
    ```
 
    Each `/dev` run claims a `task/<NN>-<slug>` branch, prepares a detailed
    task file, implements it, runs the design + quality audits, and offers to
    open a PR.
+
+> **Optional:** run `/design create` to generate `DESIGN.md` before
+> implementing — without it the design audit only warns, never blocks. For
+> one-time stack configuration, see [Make it yours](#make-it-yours) below.
 
 ---
 
@@ -152,7 +122,7 @@ adopt the template:
 | `ai-docs/PRD.md` | Fill in every `{{placeholder}}` (or replace the file with your own PRD). |
 | `CLAUDE.md` → "Project-specific notes" | Describe your stack, backend, package manager, and conventions. |
 | `.claude/agents/quality-checklist-verifier.md` → `## Project configuration` | Fill the YAML block so the quality checks match your stack. If left blank, the agent auto-detects conservatively. |
-| `ai-docs/tools.yaml` | Add rows for your project's scripts / MCP servers / CLIs; trim the bundled skill rows to match what you keep. Fastest way: ask Claude to regenerate it from `.claude/skills/` and `.mcp.json` (see Quick start step 4). |
+| `ai-docs/tools.yaml` | Add rows for your project's scripts / MCP servers / CLIs; trim the bundled skill rows to match what you keep. Fastest way: ask Claude to regenerate it from `.claude/skills/` and `.mcp.json` (see Quick start step 2). |
 | `.claude/skills/` | The bundled Skills (Convex, Clerk, Stripe, Cloudflare, Hono, Astro, Resend, shadcn, …) came from the source project. **Delete the folders you don't need** and trim `tools.yaml` to match. |
 | `.claude/hooks/block-npm-npx.sh` | This PreToolUse hook **assumes pnpm** — it rewrites `npm`/`npx` calls. If your project uses npm / yarn / bun, **delete this file** and the `hooks` block in `.claude/settings.json`. |
 
